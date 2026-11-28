@@ -59,7 +59,10 @@ test('partial SMTP rejection retries only failed recipient with identical persis
         if (message.to === env.ORDER_NOTIFICATION_EMAIL && failAdmin) throw Object.assign(new Error('Temporary rejection'), { responseCode: 451, command: 'DATA' });
         return { accepted: [message.to], messageId: message.messageId };
     } };
-    assert.deepEqual(await processOrderNotifications(db, { env, client }), { sent: 1, failed: 1, skipped: 0 });
+    assert.deepEqual(await processOrderNotifications(db, { env: { ...env, SMTP_USER: ` ${env.SMTP_USER} ` }, client }), { sent: 1, failed: 1, skipped: 0 });
+    for (const message of calls) {
+        assert.deepEqual(message.from, { name: 'From London', address: env.SMTP_USER });
+    }
     assert.equal(jobs[0].status, 'sent');
     assert.equal(jobs[1].status, 'pending');
     failAdmin = false;

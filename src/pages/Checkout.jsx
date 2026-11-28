@@ -82,12 +82,13 @@ export default function Checkout() {
                         </div>
                         <div>
                             <label htmlFor="phone" className="block text-sm font-medium mb-1">Phone Number</label>
-                            <input required id="phone" name="phone" autoComplete="tel" value={formData.phone} disabled={loading} type="tel" onChange={handleChange} className="w-full border border-gray-300 p-2 rounded focus:ring-black focus:border-black" />
+                            <input required id="phone" name="phone" autoComplete="tel-national" inputMode="numeric" pattern="01[0-9]{9}" title="Enter 11 digits starting with 01" aria-describedby="phone-hint" value={formData.phone} disabled={loading} type="tel" onChange={handleChange} className="w-full border border-gray-300 p-2 rounded focus:ring-black focus:border-black" />
+                            <p id="phone-hint" className="mt-1 text-sm text-gray-600">Enter 11 digits starting with 01.</p>
                         </div>
 
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium mb-1">Email</label>
-                            <input required id="email" name="email" autoComplete="email" value={formData.email} disabled={loading} type="email" onChange={handleChange} className="w-full border border-gray-300 p-2 rounded focus:ring-black focus:border-black" />
+                            <label htmlFor="email" className="block text-sm font-medium mb-1">Email (Optional)</label>
+                            <input id="email" name="email" autoComplete="email" value={formData.email} disabled={loading} type="email" onChange={handleChange} className="w-full border border-gray-300 p-2 rounded focus:ring-black focus:border-black" />
                         </div>
 
                         <div>

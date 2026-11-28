@@ -29,6 +29,9 @@ export async function processOrderNotifications(db, { orderId = null, limit = 10
     if (error) throw new Error('Notification queue unavailable');
     // No SMTP initialization at module import or before order creation.
     let transport = client;
+    const smtpUser = env.SMTP_USER?.trim();
+    const adminEmail = env.ORDER_NOTIFICATION_EMAIL?.trim();
+    const from = { name: 'From London', address: smtpUser };
     const summary = { sent: 0, failed: 0, skipped: 0 };
     for (const job of jobs || []) {
         const save = async fields => {
@@ -50,15 +53,16 @@ export async function processOrderNotifications(db, { orderId = null, limit = 10
                 await save({ status: 'review', last_error: 'Prepaid order requires verified payment', lease_until: null });
                 continue;
             }
-            if (!transport || !env.SMTP_USER || !env.EMAIL_FROM || (job.kind === 'admin' && !env.ORDER_NOTIFICATION_EMAIL)) throw new Error('Missing email configuration');
+            if (!transport || !smtpUser || (job.kind === 'admin' && !adminEmail)) throw new Error('Missing email configuration');
             const message = job.message || {
-                from: env.EMAIL_FROM,
-                to: job.kind === 'admin' ? env.ORDER_NOTIFICATION_EMAIL : order.email,
+                to: job.kind === 'admin' ? adminEmail : order.email,
                 ...buildOrderEmail(job.snapshot, job.kind),
             };
             // Stable Message-ID helps reconciliation; SMTP does NOT deduplicate it.
-            const mail = { ...message, messageId: message.messageId || `<order-notification-${job.id}@gmail.com>` };
-            if (!job.message || !job.message.messageId) await save({ message: mail });
+            const mail = { ...message, from, messageId: message.messageId || `<order-notification-${job.id}@gmail.com>` };
+            if (!message.messageId || message.from?.address !== from.address || message.from?.name !== from.name) {
+                await save({ message: mail });
+            }
 
             // Persist a hold BEFORE calling SMTP. If Vercel stops mid-send, the cron
             // cannot automatically send the same job again. No new DB fields needed.

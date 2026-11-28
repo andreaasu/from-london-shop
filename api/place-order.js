@@ -10,6 +10,9 @@ export default async function handler(req, res) {
         (customer.email && (typeof customer.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)))) {
         return res.status(400).json({ error: 'Invalid order details' });
     }
+    if (typeof customer.phone !== 'string' || customer.phone.length !== 11 || !/^01[0-9]{9}$/.test(customer.phone)) {
+        return res.status(400).json({ error: 'Enter a phone number with 11 digits starting with 01.' });
+    }
     let order;
     try {
         const { data, error } = await supabaseAdmin.rpc('place_order', { customer, items });

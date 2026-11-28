@@ -68,15 +68,14 @@ In **Project → Settings → Environment Variables**, configure:
 | --- | --- |
 | `SMTP_USER` | `storefromlondon@gmail.com` |
 | `SMTP_APP_PASSWORD` | Generated Gmail App Password (spaces are stripped server-side) |
-| `EMAIL_FROM` | `From London <storefromlondon@gmail.com>` |
 | `ORDER_NOTIFICATION_EMAIL` | `storefromlondon@gmail.com` |
 | `CRON_SECRET` | Existing long random retry-endpoint secret, at least 32 characters |
 | `SUPABASE_URL` | Existing Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Existing server-only Supabase service-role key |
 
-Use the authenticated Gmail address for the sender; Gmail may rewrite unapproved sender
-addresses. The admin email goes to the same Gmail mailbox. These addresses are
-configuration examples only; the executable code does not hardcode the mailbox.
+The worker builds the sender as `From London <SMTP_USER>` using the same address
+as SMTP authentication. The admin recipient is configured separately and can be the
+same mailbox. The legacy `EMAIL_FROM` variable is unused.
 Remove the unused `RESEND_API_KEY`. The old `OWNER_ORDER_EMAIL`/`ORDER_FROM_EMAIL`
 variables are also unused.
 
@@ -125,9 +124,9 @@ The cron never automatically resends these records. A crash just before sending 
 also leave an unsent record in review; this conservative hold prevents duplicates.
 
 Successful customer/admin notifications are independent. Retrying a rejected admin
-notification does not resend a successful customer notification. The exact message,
-recipient and sender are persisted before sending; configuration changes do not
-redirect previously prepared messages.
+notification does not resend a successful customer notification. Retries reuse the
+saved subject, body, recipient and Message-ID. The sender follows the current
+authenticated SMTP account, including for previously prepared messages.
 
 For a `review` job, check the Gmail **Sent** folder, Message-ID and function logs. If
 accepted, reconcile the record to `sent`; do not resend it. Only after establishing

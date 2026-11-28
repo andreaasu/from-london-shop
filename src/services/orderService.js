@@ -1,5 +1,3 @@
-import { supabase } from '../lib/supabaseClient';
-
 const USE_SUPABASE = import.meta.env.VITE_USE_SUPABASE === 'true';
 
 const normalizeItems = (items) => {
@@ -29,7 +27,7 @@ export const orderService = {
                     customer: {
                         name: customer.fullName ?? customer.name ?? "",
                         phone: customer.phone ?? "",
-                        email: customer.email ?? null,
+                        email: customer.email || null,
                         city: customer.city ?? null,
                         address: customer.address ?? null,
                         notes: customer.notes ?? null
