@@ -54,7 +54,7 @@ export default function ProductGallery({ images = [], productName = "Product" })
             <div className="relative group">
                 <div className="aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden relative">
                     <div className="w-full h-full" ref={emblaRef}>
-                        <div className="flex h-full touch-pan-y">
+                        <div className="flex h-full [touch-action:pan-y_pinch-zoom]">
                             {safeImages.map((src, index) => (
                                 <div
                                     className="flex-[0_0_100%] min-w-0 relative h-full"
