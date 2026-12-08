@@ -100,6 +100,12 @@ test('product validation prevents mass assignment and derives legacy stock field
     const result = productPayload({ name:'Shirt', price:150, stock_by_size:{ S:0, M:3 }, id:'forged', created_at:'forged', in_stock:false }, true);
     assert.deepEqual(result, { name:'Shirt',price:150,stock_by_size:{ S:0,M:3 },in_stock:true,sizes:['S','M'] });
     assert.equal(productPayload({ stock_by_size:{ S:0 } }).in_stock,false);
+    assert.deepEqual(productPayload({ name:'Shirt', price:150 }, true), {
+        name:'Shirt', price:150, sizes:[], stock_by_size:{}, in_stock:false,
+    });
+    assert.deepEqual(productPayload({ sizes:['L'], stock_by_size:{ L:2, M:2, m:0 } }), {
+        sizes:['L','M','m'], stock_by_size:{ L:2, M:2, m:0 }, in_stock:true,
+    });
     for (const body of [{ price:-1 },{ price:NaN },{ price:'12' },{ stock_by_size:{ M:-1 } },{ stock_by_size:{ M:1.5 } },{ stock_by_size:[] },{ images:['javascript:alert(1)'] },null]) assert.throws(() => productPayload(body));
 });
 
@@ -158,6 +164,7 @@ test('stock updates use compare-and-swap and reject stale data without updating 
     supabaseAdmin.auth.getUser = async () => ({ data:{ user:{ email:OWNER_EMAIL } } });
     supabaseAdmin.from = () => ({ update(payload) {
         assert.deepEqual(payload.stock_by_size,{ M:5 });
+        assert.deepEqual(payload.sizes,['M']);
         return { eq(key,value) { filters.push([key,value]); return this; }, select() { return this; }, async maybeSingle() { return { data:null }; } };
     } });
     try {

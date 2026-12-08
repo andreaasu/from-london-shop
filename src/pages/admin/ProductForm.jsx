@@ -39,7 +39,9 @@ export default function ProductForm() {
 
     };
     const save = async e => {
-        e.preventDefault(); setBusy(true); setError('');
+        e.preventDefault();
+        if (size.trim()) { setError('Add or clear the new size before saving.'); return; }
+        setBusy(true); setError('');
         try {
             const payload = { name:form.name, description:form.description || '', gender:form.gender, sku:form.sku || '', display_order:Number(form.display_order || 0), price:Number(form.price), oldPrice:form.oldPrice === '' || form.oldPrice == null ? null : Number(form.oldPrice), images:form.images, stock_by_size: Object.fromEntries(Object.entries(form.stock_by_size || {}).map(([s,q]) => [s,Number(q)])) };
             delete payload.display_order;

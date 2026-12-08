@@ -24,6 +24,7 @@ export function productPayload(body, create = false) {
     if (create && (!result.name || result.price == null)) throw fail('Name and price are required.');
     if ('name' in result && (typeof result.name !== 'string' || !result.name.trim() || result.name.length > 250)) throw fail('Enter a valid product name.');
     for (const field of ['price', 'oldPrice']) if (field in result && result[field] !== null && (typeof result[field] !== 'number' || !Number.isFinite(result[field]) || result[field] < 0)) throw fail('Prices must be positive numbers or zero.');
+    if (create && !Object.hasOwn(result, 'stock_by_size')) result.stock_by_size = {};
     if ('stock_by_size' in result) {
         const stock = result.stock_by_size;
         if (!stock || Array.isArray(stock) || typeof stock !== 'object' || Object.keys(stock).length > 100 || Object.entries(stock).some(([size, qty]) => !size.trim() || size.length > 40 || !Number.isSafeInteger(qty) || qty < 0)) throw fail('Stock must contain sizes and non-negative whole quantities.');
