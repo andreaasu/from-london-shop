@@ -18,8 +18,12 @@ export default async function handler(req, res) {
         const { data, error } = await supabaseAdmin.rpc('place_order', { customer, items });
         if (error) throw error;
         order = data;
-    } catch {
-        console.error('order_creation_failed');
+    } catch (error) {
+        const code = error?.code;
+        const databaseCode = typeof code === 'string' && /^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(code)
+            ? code
+            : undefined;
+        console.error('order_creation_failed', { databaseCode });
         return res.status(500).json({ error: 'Unable to save your order. Please try again.' });
     }
     // Only use the ID returned by the successful RPC, never a browser-supplied order ID.
